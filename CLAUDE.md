@@ -21,6 +21,12 @@ with:
 sbx run claude --kit "git+https://github.com/proxy0x/sbx-claude-kit.git"
 ```
 
+It can also be invoked over SSH instead of HTTPS:
+
+```bash
+sbx run claude --name proxy --kit "git+ssh://git@github.com/proxy0x/sbx-claude-kit.git"
+```
+
 Note: skills/settings must live under `files/workspace/`, not a top-level `.claude/` — sandboxes
 don't pick up user-level agent configuration from the host, only what the kit copies into the
 workspace. Because `files/workspace/` is copied into the mounted project, `.claude/` will also
