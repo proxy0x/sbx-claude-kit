@@ -13,9 +13,9 @@
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail",
-        "ref": "b088b2df6e08d4306c6a3c3d575fe38c2d2d2989"
+        "source": "git",
+        "url": "https://github.com/DietrichGebert/ponytail.git",
+        "ref": "v5.1.0"
       }
     },
     "custom-skills": {
