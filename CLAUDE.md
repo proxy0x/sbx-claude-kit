@@ -35,7 +35,7 @@ static files, it doesn't install anything or need network access.
 
 | Marketplace | Source |
 |---|---|
-| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/v5.1.0) @ `v5.1.0` |
+| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/9cc65d03aa2da1db7121b912d03596409ee340b8) @ `v5.1.0` (pinned SHA) |
 | `custom-skills` | [proxy0x/custom-skills](https://github.com/proxy0x/custom-skills) |
 
 ## Currently enabled plugins
