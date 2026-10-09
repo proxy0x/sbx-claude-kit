@@ -24,5 +24,7 @@
         "repo": "proxy0x/custom-skills"
       }
     }
-  }
+  },
+  "syncClaudeAiPlugins": false,
+  "syncClaudeAiSkills": false
 }
