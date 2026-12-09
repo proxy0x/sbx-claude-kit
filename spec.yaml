@@ -1,5 +1,0 @@
-schemaVersion: "2"
-kind: mixin
-name: sbx-claude-kit
-displayName: Claude Code Plugin Kit
-description: "Zero-setup plugin bundle for Claude Code sandboxes — registers marketplaces and enables plugins automatically on startup"
