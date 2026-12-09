@@ -34,6 +34,17 @@ Note: v3 kits can't copy a `files/` tree into the workspace; settings are writte
 refresh them when sbx updates. Avoid `${{ kit.env.WORKSPACE_DIR }}` in paths (sbx kit inspect then showed no policies). Network egress uses `network-policy@2`: github.com is bounded to the repo paths we need (the ponytail path must end in `.git`, matching its marketplace URL). It is enforced on sbx even though `sbx kit inspect` shows no `Network:` line for `@2`; check `sbx policy log <sandbox> --json` for 403s after adding a marketplace or plugin from a new repo, and add its path. Validate with
 `docker buildx build . -f sbx-claude-kit.yaml --output type=cacheonly`.
 
+## Node.js
+
+Node is installed at sandbox creation by a `lifecycle@1` `install` hook in the yaml (declaration-only,
+no dockerfile): as root, it downloads the official tarball from nodejs.org, verifies a pinned per-arch
+sha256 and unpacks it into `/usr/local`. node needs `libatomic.so.1`, which the sbx claude base
+lacks, so the hook apt-installs `libatomic1` when missing. `network-policy@2` opens nodejs.org and the
+ubuntu mirrors for the install phase only. To bump: change the `node_version` default AND both sha256
+values in the hook (from `https://nodejs.org/dist/v<ver>/SHASUMS256.txt`, the `.tar.gz` lines).
+Existing sandboxes keep their old node: recreate to pick up a change. Untested until run in sbx:
+check `sbx policy log <sandbox> --json` for 403s (the mirror hosts depend on the base distro).
+
 ## Currently registered marketplaces
 
 | Marketplace | Source |

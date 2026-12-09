@@ -8,24 +8,69 @@ description: >-
 sourceUrl: https://github.com/proxy0x/sbx-claude-kit
 licenses: [MIT]
 version: "1.0.0"
+args:
+  node_version:
+    default: "26.14.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: node.js release to install (sha256 per arch is pinned in the install hook)
 provides: ["sbx-claude-kit@1.0.0"]
 
 capabilities:
-  # github.com bounded to the marketplace repos (403 elsewhere). The ponytail
-  # path ends in .git to match its marketplace URL.
+  # install phase (open only while the install hook runs): nodejs.org for the
+  # tarball, ubuntu mirrors for libatomic1 (adjust if the sbx base is not
+  # ubuntu: check sbx policy log). runtime: github.com bounded to the
+  # marketplace repos (403 elsewhere). The ponytail path ends in .git to match
+  # its marketplace URL.
   - type: com.docker.sandbox/network-policy@2
     config:
+      install:
+        allow:
+          - hosts: [nodejs.org]
+            methods: [GET]
+            paths: ["/dist/v${{ kit.args.node_version }}/**"]
+          - archive.ubuntu.com
+          - security.ubuntu.com
+          - ports.ubuntu.com
       runtime:
         allow:
           - hosts: [github.com]
             methods: [GET, POST]
             paths: [/DietrichGebert/ponytail.git/**, /proxy0x/**, /anthropics/**]
 
-  # Overwrites ~/.claude/settings.json. The sbx keys (themeId ..
+  # install: node.js, once at sandbox creation, as root into /usr/local. the
+  # tarball is verified against a pinned per-arch sha256. node needs
+  # libatomic.so.1, which the sbx claude base lacks, so it is apt-installed.
+  # files: overwrites ~/.claude/settings.json. The sbx keys (themeId ..
   # skipDangerousModePermissionPrompt) are a SNAPSHOT of sbx's defaults: refresh
   # on sbx updates. Our keys: enabledPlugins, extraKnownMarketplaces, sync*.
   - type: com.docker.sandbox/lifecycle@1
     config:
+      install:
+        - description: install node.js ${{ kit.args.node_version }}
+          user: "0"
+          env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy, SSL_CERT_FILE, CURL_CA_BUNDLE]
+          command: |
+            set -eu
+            v="${{ kit.args.node_version }}"
+            case "$(uname -m)" in
+              x86_64)  arch=x64
+                       sha=a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c ;;
+              aarch64) arch=arm64
+                       sha=206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7 ;;
+              *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
+            esac
+            if ! ldconfig -p | grep -q 'libatomic.so.1'; then
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends libatomic1
+            fi
+            f="node-v${v}-linux-${arch}.tar.gz"
+            tmp="$(mktemp -d)"
+            curl -fsSL -o "$tmp/$f" "https://nodejs.org/dist/v${v}/${f}"
+            echo "${sha}  $tmp/$f" | sha256sum -c -
+            tar -xzf "$tmp/$f" -C /usr/local --strip-components=1 --no-same-owner \
+              --exclude='*/CHANGELOG.md' --exclude='*/README.md' --exclude='*/LICENSE'
+            rm -rf "$tmp"
+            node -v | grep -qx "v${v}"
       files:
         - path: /home/agent/.claude/settings.json
           mode: "0644"
