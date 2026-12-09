@@ -6,15 +6,18 @@ This repo is a **centralized plugin/skill kit** for sbx sandboxes. It exists so 
 spinning up a new sandbox doesn't require manually running `/plugin marketplace add`
 and `/plugin install` for every tool, one by one.
 
-The mechanism: this repo is an **sbx kit** (`spec.yaml` at the root, `kind: mixin`). Files
-under `files/workspace/` are copied into the sandbox's mounted project directory on startup —
-including `files/workspace/.claude/settings.local.json`, which Claude Code reads automatically
-and uses to:
+The mechanism: this repo is an **sbx v3 kit** (`sbx-claude-kit.yaml` at the root,
+`schemaVersion: "3"`, `kind: mixin`, declaration-only, no dockerfile). The kit's
+`lifecycle@1` capability writes `/home/agent/.claude/settings.json`: a snapshot of the sandbox's
+default settings (sbx hooks, status line, permissions) plus our plugin keys, which
+Claude Code reads automatically and uses to:
 
 1. Register every marketplace listed under `extraKnownMarketplaces`
 2. Resolve and enable every plugin listed under `enabledPlugins`
 
-No manual plugin setup is needed per sandbox — the plugin set just follows this repo. Invoke
+v3 is required because `sbx run claude` is now a v3 kit and sbx cannot mix v3 with v1/v2 kits.
+The v3 conversion is untested against a live sbx; if git URLs fail for v3 kits, publish to a
+registry. No manual plugin setup is needed per sandbox — the plugin set just follows this repo. Invoke
 with:
 
 ```bash
@@ -27,21 +30,16 @@ It can also be invoked over SSH instead of HTTPS:
 sbx run claude --name proxy --kit "git+ssh://git@github.com/proxy0x/sbx-claude-kit.git"
 ```
 
-Note: skills/settings must live under `files/workspace/`, not a top-level `.claude/` — sandboxes
-don't pick up user-level agent configuration from the host, only what the kit copies into the
-workspace. Because `files/workspace/` is copied into the mounted project, `.claude/` will also
-show up inside the consuming project's working directory on the host; add it to that project's
-`.gitignore` if it shouldn't be committed there.
-
-`spec.yaml` fields in use: `schemaVersion: "2"`, `kind: mixin`, `name`, `displayName`,
-`description`. No `setup`/`permissions`/`environment` block is needed — this kit only copies
-static files, it doesn't install anything or need network access.
+Note: v3 kits can't copy a `files/` tree into the workspace; settings are written through
+`lifecycle@1` `files:` with inline content. The sbx keys in it are a snapshot of sbx's defaults:
+refresh them when sbx updates. Avoid `${{ kit.env.WORKSPACE_DIR }}` in paths (sbx kit inspect then showed no policies). Validate with
+`docker buildx build . -f sbx-claude-kit.yaml --output type=cacheonly`.
 
 ## Currently registered marketplaces
 
 | Marketplace | Source |
 |---|---|
-| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/9cc65d03aa2da1db7121b912d03596409ee340b8) @ `v5.1.0` (pinned SHA) |
+| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/7801d061243d7b753bad0e0b3c057cd250b11755) (pinned SHA `7801d06`) |
 | `custom-skills` | [proxy0x/custom-skills](https://github.com/proxy0x/custom-skills) |
 
 ## Currently enabled plugins
@@ -62,7 +60,7 @@ static files, it doesn't install anything or need network access.
 
 To add, remove, or update a plugin for all future sandboxes:
 
-1. Edit `files/workspace/.claude/settings.local.json` — add/remove an entry in
+1. Edit the JSON under `content:` in `sbx-claude-kit.yaml` — add/remove an entry in
    `enabledPlugins` (format: `"<plugin>@<marketplace>": true`), and register any new
    marketplace under `extraKnownMarketplaces` if needed.
 2. Review the change — confirm the source repo/marketplace is trusted, and pin its `ref` to

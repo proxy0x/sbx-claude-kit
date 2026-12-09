@@ -1,0 +1,125 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Claude Code Plugin Kit
+description: >-
+  Zero-setup plugin bundle for Claude Code sandboxes. Registers marketplaces
+  and enables plugins automatically on startup.
+sourceUrl: https://github.com/proxy0x/sbx-claude-kit
+licenses: [MIT]
+version: "1.0.0"
+provides: ["sbx-claude-kit@1.0.0"]
+
+capabilities:
+  # Claude Code fetches marketplaces and plugins from GitHub at runtime.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - github.com
+
+  # Writes ~/.claude/settings.json whole (overwrite: true). The sbx keys
+  # (themeId .. skipDangerousModePermissionPrompt) are a SNAPSHOT of the
+  # sandbox's default settings.json: refresh them when sbx updates its defaults
+  # (compare with `jq . ~/.claude/settings.json` in a sandbox started without
+  # this kit). Our keys: enabledPlugins, extraKnownMarketplaces, sync*.
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      files:
+        - path: /home/agent/.claude/settings.json
+          mode: "0644"
+          overwrite: true
+          description: sbx default settings plus marketplaces and plugins
+          content: |
+            {
+              "themeId": 1,
+              "alwaysThinkingEnabled": true,
+              "hooks": {
+                "Stop": [
+                  {
+                    "hooks": [
+                      {
+                        "type": "command",
+                        "command": "/usr/local/bin/sbx-claude-hook claude",
+                        "timeout": 10,
+                        "async": true
+                      }
+                    ]
+                  }
+                ],
+                "StopFailure": [
+                  {
+                    "hooks": [
+                      {
+                        "type": "command",
+                        "command": "/usr/local/bin/sbx-claude-hook claude",
+                        "timeout": 10,
+                        "async": true
+                      }
+                    ]
+                  }
+                ],
+                "UserPromptSubmit": [
+                  {
+                    "hooks": [
+                      {
+                        "type": "command",
+                        "command": "/usr/local/bin/sbx-claude-hook claude",
+                        "timeout": 10,
+                        "async": true
+                      }
+                    ]
+                  }
+                ],
+                "Notification": [
+                  {
+                    "matcher": "permission_prompt|idle_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input",
+                    "hooks": [
+                      {
+                        "type": "command",
+                        "command": "/usr/local/bin/sbx-claude-hook claude",
+                        "timeout": 10,
+                        "async": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "statusLine": {
+                "type": "command",
+                "command": "/usr/local/bin/sbx-claude-hook claude-status"
+              },
+              "permissions": {
+                "defaultMode": "bypassPermissions"
+              },
+              "bypassPermissionsModeAccepted": true,
+              "skipDangerousModePermissionPrompt": true,
+              "enabledPlugins": {
+                "ponytail@ponytail": true,
+                "skill-creator@claude-plugins-official": true,
+                "commit-commands@claude-plugins-official": true,
+                "code-simplifier@claude-plugins-official": true,
+                "claude-md-management@claude-plugins-official": true,
+                "security-guidance@claude-plugins-official": true,
+                "code-review@claude-plugins-official": true,
+                "feature-dev@claude-plugins-official": true,
+                "git-skills@custom-skills": true
+              },
+              "extraKnownMarketplaces": {
+                "ponytail": {
+                  "source": {
+                    "source": "git",
+                    "url": "https://github.com/DietrichGebert/ponytail.git",
+                    "sha": "7801d061243d7b753bad0e0b3c057cd250b11755"
+                  }
+                },
+                "custom-skills": {
+                  "source": {
+                    "source": "github",
+                    "repo": "proxy0x/custom-skills"
+                  }
+                }
+              },
+              "syncClaudeAiPlugins": false,
+              "syncClaudeAiSkills": false
+            }
