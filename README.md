@@ -23,9 +23,6 @@ descriptor).
 
 No manual plugin setup is needed per sandbox — the plugin set just follows this repo.
 
-> **Why v3?** `sbx run claude` now resolves to a v3 kit, and sbx refuses to mix v3 and v1/v2
-> kits in one sandbox. The previous `spec.yaml` (`schemaVersion: "2"`) kit was replaced.
-
 ## Usage
 
 Invoke over HTTPS:

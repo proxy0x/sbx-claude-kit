@@ -21,11 +21,9 @@ capabilities:
             methods: [GET, POST]
             paths: [/DietrichGebert/ponytail.git/**, /proxy0x/**, /anthropics/**]
 
-  # Writes ~/.claude/settings.json whole (overwrite: true). The sbx keys
-  # (themeId .. skipDangerousModePermissionPrompt) are a SNAPSHOT of the
-  # sandbox's default settings.json: refresh them when sbx updates its defaults
-  # (compare with `jq . ~/.claude/settings.json` in a sandbox started without
-  # this kit). Our keys: enabledPlugins, extraKnownMarketplaces, sync*.
+  # Overwrites ~/.claude/settings.json. The sbx keys (themeId ..
+  # skipDangerousModePermissionPrompt) are a SNAPSHOT of sbx's defaults: refresh
+  # on sbx updates. Our keys: enabledPlugins, extraKnownMarketplaces, sync*.
   - type: com.docker.sandbox/lifecycle@1
     config:
       files:
