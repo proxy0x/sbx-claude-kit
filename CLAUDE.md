@@ -7,7 +7,7 @@ spinning up a new sandbox doesn't require manually running `/plugin marketplace 
 and `/plugin install` for every tool, one by one.
 
 The mechanism: this repo is an **sbx v3 kit** (`sbx-claude-kit.yaml` at the root,
-`schemaVersion: "3"`, `kind: mixin`, declaration-only, no dockerfile). The kit's
+`schemaVersion: "3"`, `kind: mixin`, with a companion `sbx-claude-kit.dockerfile` that overlays node.js onto `/usr/local`). The kit's
 `lifecycle@1` capability writes `/home/agent/.claude/settings.json`: a snapshot of the sandbox's
 default settings (sbx hooks, status line, permissions) plus our plugin keys, which
 Claude Code reads automatically and uses to:
@@ -33,6 +33,15 @@ Note: v3 kits can't copy a `files/` tree into the workspace; settings are writte
 `lifecycle@1` `files:` with inline content. The sbx keys in it are a snapshot of sbx's defaults:
 refresh them when sbx updates. Avoid `${{ kit.env.WORKSPACE_DIR }}` in paths (sbx kit inspect then showed no policies). Network egress uses `network-policy@2`: github.com is bounded to the repo paths we need (the ponytail path must end in `.git`, matching its marketplace URL). It is enforced on sbx even though `sbx kit inspect` shows no `Network:` line for `@2`; check `sbx policy log <sandbox> --json` for 403s after adding a marketplace or plugin from a new repo, and add its path. Validate with
 `docker buildx build . -f sbx-claude-kit.yaml --output type=cacheonly`.
+
+## Node.js
+
+Node is baked into the kit image (no startup install): `sbx-claude-kit.dockerfile` copies `/usr/local/bin`
+and `/usr/local/lib` from the official `node:<version>-trixie-slim` image onto the sandbox. The sbx
+claude base has no `libatomic.so.1`, so it is bundled in `lib/` and `node` gets an `$ORIGIN/../lib`
+rpath via patchelf. To bump: change the `node_version` default in the yaml (it must be an existing
+`node` image tag; optionally pin the image by digest). Then run the validate command above,
+`sbx run claude --kit "$PWD"` (not `.`: sbx rejects it as a kit name) and check `node -v`.
 
 ## Currently registered marketplaces
 
