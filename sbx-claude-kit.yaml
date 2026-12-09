@@ -8,7 +8,13 @@ description: >-
 sourceUrl: https://github.com/proxy0x/sbx-claude-kit
 licenses: [MIT]
 version: "1.0.0"
-provides: ["sbx-claude-kit@1.0.0"]
+args:
+  node_version:
+    default: "26.15.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Node.js release to install (sha256 per arch is pinned in the dockerfile)
+    buildArg: NODE_VERSION
+provides: ["sbx-claude-kit@1.0.0", "node@${{ kit.args.node_version }}"]
 
 capabilities:
   # github.com bounded to the marketplace repos (403 elsewhere). The ponytail
