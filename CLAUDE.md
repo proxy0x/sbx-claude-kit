@@ -16,8 +16,7 @@ Claude Code reads automatically and uses to:
 2. Resolve and enable every plugin listed under `enabledPlugins`
 
 v3 is required because `sbx run claude` is now a v3 kit and sbx cannot mix v3 with v1/v2 kits.
-The v3 conversion is untested against a live sbx; if git URLs fail for v3 kits, publish to a
-registry. No manual plugin setup is needed per sandbox — the plugin set just follows this repo. Invoke
+No manual plugin setup is needed per sandbox — the plugin set just follows this repo. Invoke
 with:
 
 ```bash
