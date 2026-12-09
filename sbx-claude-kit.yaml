@@ -11,12 +11,15 @@ version: "1.0.0"
 provides: ["sbx-claude-kit@1.0.0"]
 
 capabilities:
-  # Claude Code fetches marketplaces and plugins from GitHub at runtime.
-  - type: com.docker.sandbox/network-policy@1
+  # github.com bounded to the marketplace repos (403 elsewhere). The ponytail
+  # path ends in .git to match its marketplace URL.
+  - type: com.docker.sandbox/network-policy@2
     config:
       runtime:
         allow:
-          - github.com
+          - hosts: [github.com]
+            methods: [GET, POST]
+            paths: [/DietrichGebert/ponytail.git/**, /proxy0x/**, /anthropics/**]
 
   # Writes ~/.claude/settings.json whole (overwrite: true). The sbx keys
   # (themeId .. skipDangerousModePermissionPrompt) are a SNAPSHOT of the

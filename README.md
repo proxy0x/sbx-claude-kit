@@ -15,8 +15,10 @@ reads automatically and uses to:
 1. Register every marketplace listed under `extraKnownMarketplaces`
 2. Resolve and enable every plugin listed under `enabledPlugins`
 
-The `network-policy@1` capability allows `github.com` at runtime so marketplaces and plugins
-can be fetched. The sbx part is a snapshot: refresh it when sbx changes its defaults (see the comment in the
+The `network-policy@2` capability bounds `github.com` at runtime to `GET`/`POST` on the repo paths
+the marketplaces and plugins need (`/DietrichGebert/ponytail.git/**`, `/proxy0x/**`, `/anthropics/**`);
+every other github.com path returns 403. Check `sbx policy log <sandbox> --json` and add a path when a
+new marketplace or plugin repo is needed. The sbx part is a snapshot: refresh it when sbx changes its defaults (see the comment in the
 descriptor).
 
 No manual plugin setup is needed per sandbox — the plugin set just follows this repo.
@@ -81,7 +83,7 @@ no per-sandbox action required.
 
 `# syntax=docker/sandbox-kit:3`, `schemaVersion: "3"`, `kind: mixin`, `displayName`,
 `description`, `sourceUrl`, `licenses`, `version`, `provides`, and two capabilities
-(`network-policy@1`, `lifecycle@1`). There is no `name` field in v3.
+(`network-policy@2`, `lifecycle@1`). There is no `name` field in v3.
 
 Recreate the sandbox (`sbx rm -f <name>`) after changes: `--kit` only applies on creation.
 

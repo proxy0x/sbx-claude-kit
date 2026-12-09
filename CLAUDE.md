@@ -32,7 +32,7 @@ sbx run claude --name proxy --kit "git+ssh://git@github.com/proxy0x/sbx-claude-k
 
 Note: v3 kits can't copy a `files/` tree into the workspace; settings are written through
 `lifecycle@1` `files:` with inline content. The sbx keys in it are a snapshot of sbx's defaults:
-refresh them when sbx updates. Avoid `${{ kit.env.WORKSPACE_DIR }}` in paths (sbx kit inspect then showed no policies). Validate with
+refresh them when sbx updates. Avoid `${{ kit.env.WORKSPACE_DIR }}` in paths (sbx kit inspect then showed no policies). Network egress uses `network-policy@2`: github.com is bounded to the repo paths we need (the ponytail path must end in `.git`, matching its marketplace URL). It is enforced on sbx even though `sbx kit inspect` shows no `Network:` line for `@2`; check `sbx policy log <sandbox> --json` for 403s after adding a marketplace or plugin from a new repo, and add its path. Validate with
 `docker buildx build . -f sbx-claude-kit.yaml --output type=cacheonly`.
 
 ## Currently registered marketplaces
